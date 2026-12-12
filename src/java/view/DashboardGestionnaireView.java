@@ -4,10 +4,8 @@ import model.Gestionnaire;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 
 public class DashboardGestionnaireView {
 
@@ -18,39 +16,154 @@ public class DashboardGestionnaireView {
     }
 
     public Parent getView() {
+
         BorderPane root = new BorderPane();
         root.getStyleClass().add("app-background");
 
-        VBox contenu = new VBox(18);
-        contenu.setPadding(new Insets(35));
-        contenu.setAlignment(Pos.CENTER);
+        // BARRE DE NAVIGATION
 
-        Label titre = new Label("Espace Gestionnaire");
-        titre.getStyleClass().add("card-title");
-        Label bienvenue = new Label("Bienvenue " + gestionnaire.getNom());
+        HBox topBar = new HBox(15);
+        topBar.getStyleClass().add("top-navbar");
+        topBar.setAlignment(Pos.CENTER_LEFT);
 
-        Button reservations = new Button("Consulter les réservations de mes parkings");
-        Button profil = new Button("Mon profil");
-        Button deconnexion = new Button("Se déconnecter");
+        Label brand = new Label("PARKGREEN — Espace Gestionnaire");
+        brand.getStyleClass().add("navbar-brand");
 
-        reservations.setMaxWidth(360);
-        profil.setMaxWidth(360);
-        deconnexion.setMaxWidth(360);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        reservations.setOnAction(e ->
-                MainApp.changerVue(
-                        new ReservationsGestionnaireView(gestionnaire.getId()).getView()));
+        Button btnProfil = new Button(
+                "Mon Profil (" + gestionnaire.getNom() + ")"
+        );
 
-        profil.setOnAction(e ->
-                MainApp.changerVue(new ProfilView(gestionnaire).getView()));
+        btnProfil.getStyleClass().add("btn-nav");
 
-        deconnexion.setOnAction(e -> {
+        btnProfil.setOnAction(e ->
+                MainApp.changerVue(new ProfilView(gestionnaire).getView())
+        );
+
+        // Notifications
+        Button btnNotifications = new Button("🔔");
+        btnNotifications.getStyleClass().add("btn-nav");
+        btnNotifications.setTooltip(new Tooltip("Notifications"));
+
+        VBox notificationPopup = creerNotificationPopup();
+
+        notificationPopup.setVisible(false);
+        notificationPopup.setManaged(false);
+
+        btnNotifications.setOnAction(e -> {
+            notificationPopup.setVisible(!notificationPopup.isVisible());
+            notificationPopup.setManaged(notificationPopup.isVisible());
+        });
+
+        // Déconnexion
+        Button btnLogout = new Button("Déconnexion");
+        btnLogout.getStyleClass().add("btn-brown");
+
+        btnLogout.setOnAction(e -> {
             service.AuthService.getInstance().deconnecter();
             MainApp.changerVue(new ConnexionView().getView());
         });
 
-        contenu.getChildren().addAll(titre, bienvenue, reservations, profil, deconnexion);
-        root.setCenter(contenu);
-        return root;
+        topBar.getChildren().addAll(
+                brand,
+                spacer,
+                btnProfil,
+                btnNotifications,
+                btnLogout
+        );
+
+        root.setTop(topBar);
+
+        // ONGLETS
+
+        TabPane tabPane = new TabPane();
+
+        tabPane.setTabClosingPolicy(
+                TabPane.TabClosingPolicy.UNAVAILABLE
+        );
+
+        tabPane.getStyleClass().add("eco-tab-pane");
+
+        // Onglet : Réservations
+        Tab tabReservations = new Tab(
+                "Mes Réservations",
+                new ReservationsGestionnaireView(
+                        gestionnaire.getId()
+                ).getView()
+        );
+
+        tabPane.getTabs().add(tabReservations);
+
+        root.setCenter(tabPane);
+
+        // CONTENEUR AVEC NOTIFICATIONS
+
+        StackPane container = new StackPane(root, notificationPopup);
+
+        StackPane.setAlignment(
+                notificationPopup,
+                Pos.TOP_RIGHT
+        );
+
+        StackPane.setMargin(
+                notificationPopup,
+                new Insets(65, 20, 0, 0)
+        );
+
+        return container;
+    }
+
+    // FENÊTRE DES NOTIFICATIONS
+
+    private VBox creerNotificationPopup() {
+
+        VBox popup = new VBox(12);
+        popup.getStyleClass().add("content-card");
+
+        popup.setPrefWidth(320);
+        popup.setMaxHeight(350);
+
+        HBox header = new HBox(10);
+        header.setAlignment(Pos.CENTER_LEFT);
+
+        Label titre = new Label("Notifications");
+        titre.getStyleClass().add("section-title");
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Button fermer = new Button("✕");
+        fermer.getStyleClass().add("btn-nav");
+
+        ListView<String> liste = new ListView<>();
+
+        liste.getItems().addAll(gestionnaire.getNotifications());
+
+        liste.setPlaceholder(
+                new Label("Aucune notification pour le moment.")
+        );
+
+        liste.setPrefHeight(250);
+
+        fermer.setOnAction(e -> {
+            popup.setVisible(false);
+            popup.setManaged(false);
+        });
+
+        header.getChildren().addAll(
+                titre,
+                spacer,
+                fermer
+        );
+
+        popup.getChildren().addAll(
+                header,
+                new Separator(),
+                liste
+        );
+
+        return popup;
     }
 }
