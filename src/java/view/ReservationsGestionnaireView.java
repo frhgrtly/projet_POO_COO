@@ -1,306 +1,108 @@
 package view;
 
 import model.Reservation;
+import service.ReservationService;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
-import javafx.scene.layout.*;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 
 public class ReservationsGestionnaireView {
 
-    private final ObservableList<ReservationGestionnaireItem> reservations = FXCollections.observableArrayList();
+    private final Long gestionnaireId;
+    private final ReservationService service = new ReservationService();
+    private final ObservableList<ReservationService.ReservationGestionnaireItem> lignes =
+            FXCollections.observableArrayList();
 
-    private FilteredList<ReservationGestionnaireItem> reservationsFiltrees;
+    private final DateTimeFormatter format =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    private TableView<ReservationGestionnaireItem> table;
-
-    private TextField txtRecherche;
-    private ComboBox<String> cmbStatut;
-
-    private Label lblTotal;
-    private Label lblConfirmees;
-    private Label lblAnnulees;
-
-    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-
-    // Constructeur sans données
-    public ReservationsGestionnaireView() {
-        this(List.of());
-    }
-
-    // Constructeur avec les réservations
-    public ReservationsGestionnaireView(
-            List<ReservationGestionnaireItem> liste) {
-        if (liste != null) {
-            reservations.setAll(liste);
-        }
+    public ReservationsGestionnaireView(Long gestionnaireId) {
+        if (gestionnaireId == null) throw new IllegalArgumentException("Gestionnaire obligatoire.");
+        this.gestionnaireId = gestionnaireId;
     }
 
     public Parent getView() {
-
         BorderPane root = new BorderPane();
         root.getStyleClass().add("app-background");
 
-        HBox navbar = new HBox(15);
-        navbar.getStyleClass().add("top-navbar");
-        navbar.setAlignment(Pos.CENTER_LEFT);
+        VBox content = new VBox(15);
+        content.setPadding(new Insets(25));
 
-        Label brand = new Label("PARKGREEN");
-        brand.getStyleClass().add("navbar-brand");
-
-        Label role = new Label("ESPACE GESTIONNAIRE");
-        role.getStyleClass().add("role-badge");
-
-        Region espace = new Region();
-        HBox.setHgrow(espace, Priority.ALWAYS);
-
-        Button btnActualiser = new Button("Actualiser");
-        btnActualiser.getStyleClass().add("btn-nav");
-
-        navbar.getChildren().addAll(brand, role, espace, btnActualiser);
-
-        root.setTop(navbar);
-
-        VBox content = new VBox(20);
-        content.setPadding(new Insets(30));
-        content.setMaxWidth(1200);
-
-        Label titre = new Label("Gestion des réservations");
+        Label titre = new Label("Réservations de mes parkings");
         titre.getStyleClass().add("card-title");
+        Label message = new Label();
 
-        Label description = new Label("Consultez les réservations des places de vos parkings associés.");
-        description.getStyleClass().add("hint-label");
-
-        HBox statistiques = new HBox(15);
-
-        lblTotal = new Label("0");
-        lblConfirmees = new Label("0");
-        lblAnnulees = new Label("0");
-
-        statistiques.getChildren().addAll(
-                creerCarte("Total des réservations", lblTotal, "kpi-green"),
-                creerCarte("Confirmées", lblConfirmees, "kpi-green"),
-                creerCarte("Annulées", lblAnnulees, "kpi-brown")
-        );
-
-        VBox card = new VBox(15);
-        card.getStyleClass().add("content-card");
-
-        Label titreTable = new Label("Liste des réservations");
-        titreTable.getStyleClass().add("section-title");
-
-        HBox filtres = new HBox(12);
-        filtres.setAlignment(Pos.CENTER_LEFT);
-
-        txtRecherche = new TextField();
-        txtRecherche.setPromptText("Rechercher un parking ou une place...");
-        txtRecherche.setPrefWidth(350);
-
-        cmbStatut = new ComboBox<>();
-        cmbStatut.getItems().addAll("Tous les statuts", Reservation.EN_ATTENTE, Reservation.CONFIRMEE, Reservation.ANNULEE);
-
-        cmbStatut.setValue("Tous les statuts");
-        cmbStatut.setPrefWidth(200);
-
-        filtres.getChildren().addAll(new Label("Recherche :"), txtRecherche, new Label("Statut :"), cmbStatut);
-
-        reservationsFiltrees = new FilteredList<>(reservations, p -> true);
-
-        table = new TableView<>();
-        table.setItems(reservationsFiltrees);
-
+        TableView<ReservationService.ReservationGestionnaireItem> table =
+                new TableView<>(lignes);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        table.setPlaceholder(new Label("Aucune réservation à afficher."));
+        TableColumn<ReservationService.ReservationGestionnaireItem, String> parking =
+                new TableColumn<>("Parking");
+        parking.setCellValueFactory(d ->
+                new javafx.beans.property.SimpleStringProperty(d.getValue().getNomParking()));
 
-        TableColumn<ReservationGestionnaireItem, String> colParking = new TableColumn<>("Parking");
+        TableColumn<ReservationService.ReservationGestionnaireItem, String> place =
+                new TableColumn<>("Place");
+        place.setCellValueFactory(d ->
+                new javafx.beans.property.SimpleStringProperty(
+                        String.valueOf(d.getValue().getNumeroPlace())));
 
-        colParking.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(data.getValue().getNomParking())
-        );
+        TableColumn<ReservationService.ReservationGestionnaireItem, String> id =
+                new TableColumn<>("Réservation");
+        id.setCellValueFactory(d ->
+                new javafx.beans.property.SimpleStringProperty(
+                        String.valueOf(d.getValue().getReservation().getId())));
 
-        TableColumn<ReservationGestionnaireItem, String> colPlace = new TableColumn<>("Place");
+        TableColumn<ReservationService.ReservationGestionnaireItem, String> debut =
+                new TableColumn<>("Début");
+        debut.setCellValueFactory(d ->
+                new javafx.beans.property.SimpleStringProperty(
+                        d.getValue().getReservation().getDateDebut().format(format)));
 
-        colPlace.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(String.valueOf(data.getValue().getNumeroPlace()))
-        );
+        TableColumn<ReservationService.ReservationGestionnaireItem, String> fin =
+                new TableColumn<>("Fin");
+        fin.setCellValueFactory(d ->
+                new javafx.beans.property.SimpleStringProperty(
+                        d.getValue().getReservation().getDateFin().format(format)));
 
-        TableColumn<ReservationGestionnaireItem, String> colId = new TableColumn<>("N° réservation");
+        TableColumn<ReservationService.ReservationGestionnaireItem, String> montant =
+                new TableColumn<>("Montant");
+        montant.setCellValueFactory(d ->
+                new javafx.beans.property.SimpleStringProperty(
+                        String.format("%.2f DT",
+                                d.getValue().getReservation().getMontantEstime())));
 
-        colId.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(String.valueOf(data.getValue().getReservation().getId()))
-        );
+        TableColumn<ReservationService.ReservationGestionnaireItem, String> statut =
+                new TableColumn<>("Statut");
+        statut.setCellValueFactory(d ->
+                new javafx.beans.property.SimpleStringProperty(
+                        d.getValue().getReservation().getStatut()));
 
-        TableColumn<ReservationGestionnaireItem, String> colDebut = new TableColumn<>("Date de début");
+        table.getColumns().addAll(parking, place, id, debut, fin, montant, statut);
 
-        colDebut.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(data.getValue().getReservation().getDateDebut().format(FORMAT_DATE))
-        );
+        Button actualiser = new Button("Actualiser");
+        actualiser.setOnAction(e -> charger(message));
 
-        TableColumn<ReservationGestionnaireItem, String> colFin = new TableColumn<>("Date de fin");
-
-        colFin.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(data.getValue().getReservation().getDateFin().format(FORMAT_DATE))
-        );
-
-        TableColumn<ReservationGestionnaireItem, String> colMontant = new TableColumn<>("Montant estimé");
-
-        colMontant.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(String.format("%.2f DT", data.getValue().getReservation().getMontantEstime()))
-        );
-
-        TableColumn<ReservationGestionnaireItem, String> colStatut = new TableColumn<>("Statut");
-
-        colStatut.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(data.getValue().getReservation().getStatut())
-        );
-
-        table.getColumns().addAll(
-                colParking,
-                colPlace,
-                colId,
-                colDebut,
-                colFin,
-                colMontant,
-                colStatut
-        );
-
-        txtRecherche.textProperty().addListener(
-                (observable, ancienneValeur, nouvelleValeur) -> appliquerFiltres()
-        );
-
-        cmbStatut.setOnAction(event -> appliquerFiltres());
-
-        btnActualiser.setOnAction(event -> {
-            table.refresh();
-            actualiserStatistiques();
-            appliquerFiltres();
-        });
-
-        card.getChildren().addAll(
-                titreTable,
-                new Separator(),
-                filtres,
-                table
-        );
-
-        content.getChildren().addAll(
-                titre,
-                description,
-                statistiques,
-                card
-        );
-
+        content.getChildren().addAll(titre, actualiser, message, table);
         root.setCenter(content);
-
-        actualiserStatistiques();
-
+        charger(message);
         return root;
     }
 
-    // Création des cartes statistiques
-    private VBox creerCarte(
-            String titre,
-            Label valeur,
-            String style) {
-
-        VBox carte = new VBox(8);
-        carte.getStyleClass().addAll("kpi-card", style);
-
-        Label lblTitre = new Label(titre);
-        lblTitre.getStyleClass().add("kpi-title");
-
-        valeur.getStyleClass().add("kpi-value");
-
-        carte.getChildren().addAll(lblTitre, valeur);
-
-        HBox.setHgrow(carte, Priority.ALWAYS);
-        carte.setMaxWidth(Double.MAX_VALUE);
-
-        return carte;
-    }
-
-    // Appliquer les filtres
-    private void appliquerFiltres() {
-
-        String recherche = txtRecherche.getText()
-                .trim().toLowerCase();
-
-        String statut = cmbStatut.getValue();
-
-        reservationsFiltrees.setPredicate(item -> {
-
-            boolean correspondRecherche = item.getNomParking().toLowerCase().contains(recherche) || String.valueOf(item.getNumeroPlace()).contains(recherche);
-
-            boolean correspondStatut = statut.equals("Tous les statuts") || item.getReservation().getStatut().equals(statut);
-
-            return correspondRecherche && correspondStatut;
-        });
-    }
-
-    // Actualiser les statistiques
-    private void actualiserStatistiques() {
-
-        long total = reservations.size();
-
-        long confirmees = reservations.stream()
-                .filter(r -> Reservation.CONFIRMEE.equals(r.getReservation().getStatut())).count();
-
-        long annulees = reservations.stream()
-                .filter(r -> Reservation.ANNULEE.equals(r.getReservation().getStatut())).count();
-
-        lblTotal.setText(String.valueOf(total));
-        lblConfirmees.setText(String.valueOf(confirmees));
-        lblAnnulees.setText(String.valueOf(annulees));
-    }
-
-    // Charger de nouvelles réservations
-    public void chargerReservations(
-            List<ReservationGestionnaireItem> liste) {
-
-        reservations.setAll(liste);
-
-        appliquerFiltres();
-        actualiserStatistiques();
-
-        table.refresh();
-    }
-
-    // Classe de présentation pour afficher les informations du parking et de la place avec la réservation.
-    public static class ReservationGestionnaireItem {
-
-        private final String nomParking;
-        private final int numeroPlace;
-        private final Reservation reservation;
-
-        public ReservationGestionnaireItem(
-                String nomParking,
-                int numeroPlace,
-                Reservation reservation) {
-
-            this.nomParking = nomParking;
-            this.numeroPlace = numeroPlace;
-            this.reservation = reservation;
-        }
-
-        public String getNomParking() {
-            return nomParking;
-        }
-
-        public int getNumeroPlace() {
-            return numeroPlace;
-        }
-
-        public Reservation getReservation() {
-            return reservation;
+    private void charger(Label message) {
+        try {
+            lignes.setAll(service.listerReservationsGestionnaire(gestionnaireId));
+            message.setText(lignes.size() + " réservation(s) trouvée(s).");
+        } catch (Exception ex) {
+            message.setText("Chargement impossible : " + ex.getMessage());
         }
     }
 }
+

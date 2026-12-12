@@ -1,11 +1,14 @@
 package model;
-import view.GestionParkingsView;
+
 import javafx.scene.Parent;
+import view.DashboardGestionnaireView;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class Gestionnaire extends Utilisateur {
-    private List<Long> parkingIdsAssocies = new ArrayList<>();
+
+    private final List<Long> parkingIdsAssocies = new ArrayList<>();
 
     public Gestionnaire(Long id, String nom, String email, String motDePasseHache) {
         super(id, nom, email, motDePasseHache, "GESTIONNAIRE");
@@ -13,8 +16,7 @@ public class Gestionnaire extends Utilisateur {
 
     @Override
     public Parent getEcranAccueil() {
-        // Connects to Mariem's Parking Management dashboard; defaults to ProfilView until merged
-        return new GestionParkingsView(this).getView();
+        return new DashboardGestionnaireView(this).getView();
     }
 
     public boolean estProprietaireDuParking(Long parkingId) {
@@ -23,7 +25,8 @@ public class Gestionnaire extends Utilisateur {
 
     public void gererParking(Long parkingId) {
         if (!estProprietaireDuParking(parkingId)) {
-            throw new SecurityException("Accès refusé : ce parking n'est pas associé à ce gestionnaire.");
+            throw new SecurityException(
+                    "Accès refusé : ce parking n'est pas associé à ce gestionnaire.");
         }
     }
 
@@ -36,12 +39,15 @@ public class Gestionnaire extends Utilisateur {
     }
 
     public void traiterSignalement(Long signalementId, boolean accepter) {
-        System.out.println("Signalement #" + signalementId + (accepter ? " accepté" : " rejeté"));
+        System.out.println("Le module SignalementService sera connecté par l'équipe.");
     }
 
     public void consulterReservations(Long parkingId) {
         gererParking(parkingId);
     }
 
-    public List<Long> getParkingIdsAssocies() { return parkingIdsAssocies; }
+    public List<Long> getParkingIdsAssocies() {
+        return parkingIdsAssocies;
+    }
 }
+

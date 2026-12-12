@@ -359,4 +359,94 @@ public class ParkingService {
     private static String vide(String s) {
         return (s == null || s.isBlank()) ? null : s.trim();
     }
+
+
+    // Villes contenant au moins un parking publié.
+    public List<String> listerVillesPubliques() throws SQLException {
+        String sql = "SELECT DISTINCT ville FROM parking " + "WHERE statut = ? ORDER BY ville";
+        List<String> villes = new ArrayList<>();
+
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, Parking.PUBLIE);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String ville = rs.getString("ville");
+                    if (ville != null && !ville.isBlank()) villes.add(ville);
+                }
+            }
+        }
+        return villes;
+    }
+
+    // Parkings publiés d'une ville, visibles par les conducteurs.
+    public List<Parking> rechercherParkingsPublics(String ville) throws SQLException {
+        if (ville == null || ville.isBlank()) return new ArrayList<>();
+
+        String sql = "SELECT id, nom, type, adresse, ville, quartier, horaires, "
+                + "statut, gestionnaire_id FROM parking "
+                + "WHERE statut = ? AND LOWER(ville) = LOWER(?) ORDER BY nom";
+        List<Parking> parkings = new ArrayList<>();
+
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, Parking.PUBLIE);
+            ps.setString(2, ville.trim());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    long gestionnaire = rs.getLong("gestionnaire_id");
+                    Long gestionnaireId = rs.wasNull() ? null : gestionnaire;
+
+                    parkings.add(new Parking(
+                            rs.getLong("id"),
+                            rs.getString("nom"),
+                            rs.getString("type"),
+                            rs.getString("adresse"),
+                            rs.getString("ville"),
+                            rs.getString("quartier"),
+                            rs.getString("horaires"),
+                            rs.getString("statut"),
+                            gestionnaireId
+                    ));
+                }
+            }
+        }
+        return parkings;
+    }
+
+    // Places actuellement réservables d'un parking publié.
+    // La disponibilité sur le créneau est contrôlée ensuite par ReservationService.
+    public List<Place> listerPlacesReservables(Long parkingId) throws SQLException {
+        if (parkingId == null) throw new IllegalArgumentException("Parking obligatoire.");
+
+        String sql = "SELECT pl.id, pl.numero, pl.statut_physique, "
+                + "pl.est_reservable, pl.parking_id "
+                + "FROM place pl JOIN parking pa ON pa.id = pl.parking_id "
+                + "WHERE pa.id = ? AND pa.statut = ? "
+                + "AND pl.est_reservable = TRUE AND pl.statut_physique = ? "
+                + "ORDER BY pl.numero";
+
+        List<Place> places = new ArrayList<>();
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, parkingId);
+            ps.setString(2, Parking.PUBLIE);
+            ps.setString(3, Place.LIBRE);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    places.add(new Place(
+                            rs.getLong("id"),
+                            rs.getInt("numero"),
+                            rs.getString("statut_physique"),
+                            rs.getBoolean("est_reservable"),
+                            rs.getLong("parking_id")
+                    ));
+                }
+            }
+        }
+        return places;
+    }
+
 }
