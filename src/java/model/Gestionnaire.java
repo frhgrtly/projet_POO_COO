@@ -1,6 +1,5 @@
 package model;
-
-import view.ProfilView;
+import view.GestionParkingsView;
 import javafx.scene.Parent;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +14,7 @@ public class Gestionnaire extends Utilisateur {
     @Override
     public Parent getEcranAccueil() {
         // Connects to Mariem's Parking Management dashboard; defaults to ProfilView until merged
-        return new ProfilView(this).getView();
+        return new GestionParkingsView(this).getView();
     }
 
     public boolean estProprietaireDuParking(Long parkingId) {

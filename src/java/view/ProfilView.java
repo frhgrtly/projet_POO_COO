@@ -1,6 +1,7 @@
 package view;
 
 import model.Administrateur;
+import model.Gestionnaire;
 import model.Utilisateur;
 import service.AuthService;
 import javafx.geometry.Insets;
@@ -108,6 +109,8 @@ public class ProfilView {
         btnDashboard.setOnAction(e -> {
             if (utilisateur instanceof Administrateur) {
                 MainApp.changerVue(new AdminView((Administrateur) utilisateur).getView());
+            } else if (utilisateur instanceof Gestionnaire) {
+                MainApp.changerVue(new GestionParkingsView((Gestionnaire) utilisateur).getView());
             }
         });
 
