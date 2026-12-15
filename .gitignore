@@ -24,4 +24,6 @@ hs_err_pid*
 replay_pid*
 target/
 
-config/db.properties
+config/db.properties.example
+
+src/resources/db/
