@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane prefWidth="900.0" prefHeight="600.0" styleClass="page"
+           stylesheets="@style.css"
+           fx:controller="service.NotificationController"
+           xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml">
+
+    <VBox maxWidth="680.0" maxHeight="-Infinity" spacing="12.0" styleClass="card">
+        <padding>
+            <Insets top="26.0" right="28.0" bottom="26.0" left="28.0"/>
+        </padding>
+
+        <HBox alignment="CENTER_LEFT" spacing="10.0">
+            <Label text="Mes notifications" styleClass="titre"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="labelCompteur" styleClass="badge"/>
+        </HBox>
+
+        <ListView fx:id="listeNotifications" prefHeight="300.0"/>
+
+        <HBox spacing="12.0">
+            <Button text="Marquer comme lue" onAction="#onMarquerLue" styleClass="bouton-principal" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <Button text="Tout marquer comme lu" onAction="#onToutMarquerLu" styleClass="bouton-secondaire" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        </HBox>
+    </VBox>
+</StackPane>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane prefWidth="900.0" prefHeight="600.0" styleClass="page"
+           stylesheets="@style.css"
+           fx:controller="service.TraitementSignalementController"
+           xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml">
+
+    <VBox maxWidth="820.0" maxHeight="-Infinity" spacing="12.0" styleClass="card">
+        <padding>
+            <Insets top="26.0" right="28.0" bottom="26.0" left="28.0"/>
+        </padding>
+
+        <Label text="Traitement des signalements" styleClass="titre"/>
+        <Label text="Sélectionne un signalement, écris ton commentaire, puis accepte ou rejette."
+               styleClass="sous-titre" wrapText="true"/>
+
+        <TableView fx:id="tableSignalements" prefHeight="240.0">
+            <columns>
+                <TableColumn fx:id="colId" text="N°" prefWidth="60.0"/>
+                <TableColumn fx:id="colType" text="Type" prefWidth="170.0"/>
+                <TableColumn fx:id="colDescription" text="Description" prefWidth="290.0"/>
+                <TableColumn fx:id="colDate" text="Date" prefWidth="110.0"/>
+                <TableColumn fx:id="colStatut" text="Statut" prefWidth="110.0"/>
+            </columns>
+        </TableView>
+
+        <Label text="Commentaire du gestionnaire" styleClass="etiquette"/>
+        <TextField fx:id="champCommentaire" promptText="Ex. : confirmé sur place, travaux prévus"/>
+
+        <HBox spacing="12.0">
+            <Button text="Accepter" onAction="#onAccepter" styleClass="bouton-succes" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <Button text="Rejeter" onAction="#onRejeter" styleClass="bouton-danger" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        </HBox>
+
+        <Label fx:id="labelMessage" styleClass="message" wrapText="true"/>
+    </VBox>
+</StackPane>
+

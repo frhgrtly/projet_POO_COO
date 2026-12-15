@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane prefWidth="640.0" prefHeight="560.0" styleClass="page"
+           stylesheets="@signalement.css"
+           fx:controller="service.SignalementController"
+           xmlns="http://javafx.com/javafx"
+           xmlns:fx="http://javafx.com/fxml">
+
+    <VBox maxWidth="460.0" maxHeight="-Infinity" spacing="14.0" styleClass="card">
+        <padding>
+            <Insets top="30.0" right="32.0" bottom="30.0" left="32.0"/>
+        </padding>
+
+        <Label text="Signaler un problème" styleClass="titre"/>
+        <Label text="Décris le souci rencontré sur la place de parking."
+               styleClass="sous-titre" wrapText="true"/>
+
+        <Label text="Type de problème" styleClass="etiquette"/>
+        <ComboBox fx:id="comboType" promptText="Choisir un type" maxWidth="Infinity"/>
+
+        <Label text="Description" styleClass="etiquette"/>
+        <TextArea fx:id="champDescription" prefRowCount="5" wrapText="true"
+                  promptText="Ex. : trou dans le sol, place 12"/>
+
+        <Button text="Envoyer le signalement" onAction="#onEnvoyer"
+                maxWidth="Infinity" styleClass="bouton-principal"/>
+
+        <Label fx:id="labelMessage" styleClass="message" wrapText="true"/>
+    </VBox>
+</StackPane>

@@ -46,8 +46,36 @@ public class Gestionnaire extends Utilisateur {
         gererParking(parkingId);
     }
 
-    public List<Long> getParkingIdsAssocies() {
-        return parkingIdsAssocies;
+    public List<Long> getParkingIdsAssocies() { return parkingIdsAssocies; }
+
+
+    public void traiterSignalement(Signalement s, boolean accepte, String commentaire) {
+
+        if (accepte) {
+            s.accepter();
+        } else {
+            s.rejeter();
+        }
+        s.enregistrerDecision(commentaire);
+
+        if (accepte) {
+            Place place = s.getPlace();
+            String ancien = place.getStatutPhysique();
+            String nouveau = "HORS_SERVICE";   // à convenir avec l'équipe
+
+            place.changerEtat(nouveau);
+
+            HistoriqueStatut h = new HistoriqueStatut(null, ancien, nouveau,
+                    "Signalement #" + s.getId());
+            h.enregistrerChangement();
+            place.ajouterHistorique(h);
+        }
+
+        // 3. On prévient le conducteur qui avait fait le signalement
+        String message = accepte
+                ? "Votre signalement #" + s.getId() + " a été accepté"
+                : "Votre signalement #" + s.getId() + " a été rejeté : " + commentaire;
+        s.getAuteur().envoyerNotification(message);
     }
 }
 

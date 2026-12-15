@@ -1,0 +1,72 @@
+
+.page {
+    -fx-background-color: linear-gradient(to bottom right, #e0f2f1, #f1f8e9);
+}
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 24, 0.1, 0, 8);
+}
+
+
+.titre      { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #004d40; }
+.sous-titre { -fx-font-size: 13px; -fx-text-fill: #78909c; }
+.etiquette  { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #37474f; }
+.message        { -fx-font-size: 13px; -fx-text-fill: #00897b; }
+.message-erreur { -fx-text-fill: #c62828; }
+
+.badge {
+    -fx-background-color: #e0f2f1;
+    -fx-text-fill: #00695c;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20;
+    -fx-padding: 4 12 4 12;
+}
+
+
+.combo-box, .text-area, .text-field {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-color: #cfd8dc;
+    -fx-background-color: #fafafa;
+}
+.combo-box:focused, .text-area:focused, .text-field:focused {
+    -fx-border-color: #00897b;
+    -fx-border-width: 1.5;
+}
+.text-area .content {
+    -fx-background-color: #fafafa;
+    -fx-background-radius: 8;
+}
+
+
+.table-view, .list-view {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-color: #cfd8dc;
+}
+.table-view .column-header-background { -fx-background-color: #e0f2f1; }
+.table-view .column-header .label     { -fx-text-fill: #004d40; -fx-font-weight: bold; }
+.table-row-cell:selected, .list-cell:selected {
+    -fx-background-color: #b2dfdb;
+    -fx-text-fill: #004d40;
+}
+.list-cell { -fx-padding: 10 12 10 12; }
+
+
+.bouton-principal, .bouton-succes, .bouton-danger, .bouton-secondaire {
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 11 20 11 20;
+    -fx-cursor: hand;
+}
+.bouton-principal { -fx-background-color: #00897b; }
+.bouton-principal:hover { -fx-background-color: #00695c; }
+.bouton-succes { -fx-background-color: #2e7d32; }
+.bouton-succes:hover { -fx-background-color: #1b5e20; }
+.bouton-danger { -fx-background-color: #c62828; }
+.bouton-danger:hover { -fx-background-color: #8e0000; }
+.bouton-secondaire { -fx-background-color: #78909c; }
+.bouton-secondaire:hover { -fx-background-color: #546e7a; }
