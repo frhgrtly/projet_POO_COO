@@ -26,4 +26,4 @@ target/
 
 config/db.properties.example
 
-src/resources/db/
+data/
