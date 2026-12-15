@@ -1,7 +1,7 @@
 package model;
 
-import view.ProfilView;
 import javafx.scene.Parent;
+import view.DashboardConducteurView;
 
 public class Conducteur extends Utilisateur {
 
@@ -11,8 +11,7 @@ public class Conducteur extends Utilisateur {
 
     @Override
     public Parent getEcranAccueil() {
-        // Connects to Ines/Hiba's Search & Reservation dashboard; defaults to ProfilView until merged
-        return new ProfilView(this).getView();
+        return new DashboardConducteurView(this).getView();
     }
 
     public void rechercherParking(String villeOuQuartier) {
@@ -20,18 +19,18 @@ public class Conducteur extends Utilisateur {
     }
 
     public void reserver(Long placeId) {
-        System.out.println("Demande de réservation pour la place #" + placeId);
+        System.out.println("La réservation est gérée par ReservationService.");
     }
 
     public void annulerReservation(Long reservationId) {
-        System.out.println("Annulation de la réservation #" + reservationId);
+        System.out.println("L'annulation est gérée par ReservationService.");
     }
 
     public void signaler(Long placeId, String typeSignalement) {
-        System.out.println("Signalement (" + typeSignalement + ") envoyé pour la place #" + placeId);
+        System.out.println("Le module SignalementService sera connecté par l'équipe.");
     }
 
     public void consulterEcoScore() {
-        System.out.println("Consultation de l'EcoScore de " + this.nom);
+        System.out.println("Le module EcoScore sera connecté par l'équipe.");
     }
 }

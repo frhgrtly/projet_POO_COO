@@ -77,16 +77,7 @@ public class ProfilView {
         );
 
         // Notifications section (Notifiable interface)
-        VBox notifCard = new VBox(10);
-        notifCard.getStyleClass().add("content-card");
-        Label notifTitle = new Label("Notifications récentes (" + utilisateur.getNotifications().size() + ")");
-        notifTitle.getStyleClass().add("section-title");
-        ListView<String> notifList = new ListView<>();
-        notifList.getItems().addAll(utilisateur.getNotifications());
-        notifList.setPrefHeight(130);
-        notifCard.getChildren().addAll(notifTitle, notifList);
-
-        content.getChildren().addAll(card, notifCard);
+        content.getChildren().add(card);
 
         StackPane center = new StackPane(content);
         root.setCenter(center);
@@ -106,13 +97,9 @@ public class ProfilView {
 
         Button btnDashboard = new Button("Espace principal");
         btnDashboard.getStyleClass().add("btn-nav");
-        btnDashboard.setOnAction(e -> {
-            if (utilisateur instanceof Administrateur) {
-                MainApp.changerVue(new AdminView((Administrateur) utilisateur).getView());
-            } else if (utilisateur instanceof Gestionnaire) {
-                MainApp.changerVue(new GestionParkingsView((Gestionnaire) utilisateur).getView());
-            }
-        });
+        btnDashboard.setOnAction(e ->
+                MainApp.changerVue(utilisateur.getEcranAccueil())
+        );
 
         Button btnLogout = new Button("Déconnexion");
         btnLogout.getStyleClass().add("btn-brown");

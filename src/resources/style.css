@@ -212,3 +212,31 @@
     -fx-text-fill: #FFFFFF;
     -fx-font-weight: bold;
 }
+/* Reservation Interfaces */
+
+.reservation-statistics {
+    -fx-spacing: 15px;
+}
+
+.reservation-table {
+    -fx-background-color: white;
+    -fx-background-radius: 8px;
+}
+
+.filter-container {
+    -fx-spacing: 12px;
+    -fx-padding: 10px 0;
+}
+
+.btn-brown:disabled {
+    -fx-opacity: 0.5;
+    -fx-cursor: default;
+}
+
+.table-view .table-row-cell:selected {
+    -fx-background-color: #D8E8DC;
+}
+
+.table-view .table-row-cell:selected .text {
+    -fx-fill: #244F31;
+}
