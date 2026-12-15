@@ -20,7 +20,6 @@ public class Reservation {
         if (montantEstime == null || montantEstime < 0 || !Double.isFinite(montantEstime)) {
             throw new IllegalArgumentException("Montant estimé invalide.");
         }
-
         this.id = id;
         this.dateDebut = dateDebut;
         this.dateFin = dateFin;
@@ -28,7 +27,7 @@ public class Reservation {
         this.statut = EN_ATTENTE;
     }
 
-    // Constructeur utilisé lors du chargement depuis la base.
+    // Constructeur utilisé lors du chargement depuis la base
     public Reservation(Long id, LocalDateTime dateDebut, LocalDateTime dateFin, String statut, Double montantEstime) {
         this(id, dateDebut, dateFin, montantEstime);
         if (!EN_ATTENTE.equals(statut) && !CONFIRMEE.equals(statut) && !ANNULEE.equals(statut)) {

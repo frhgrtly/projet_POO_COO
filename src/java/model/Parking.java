@@ -23,6 +23,7 @@ public class Parking {
     private String quartier;
     private String horaires;
     private String statut;
+
     private Long gestionnaireId;
     private final List<Place> places = new ArrayList<>();
 

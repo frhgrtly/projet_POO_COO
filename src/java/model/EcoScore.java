@@ -1,10 +1,12 @@
-package service;
+package model;
 
 public class EcoScore {
 
     private double tempsEconomise;
     private double distanceEvitee;
     private double co2Estime;
+
+    private int nbReservations;
     private int nbSignalementsValides;
 
     private static final double MINUTES_PAR_RESERVATION = 8.0;

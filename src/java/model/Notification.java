@@ -2,7 +2,7 @@ package model;
 import java.time.LocalDateTime;
 
 public class Notification {
-    private long id;
+    private Long id;
     private String message;
     private LocalDateTime DateCreation;
     private Boolean StatutLecture;
@@ -18,7 +18,6 @@ public class Notification {
 
     public void envoyer() {
         this.DateCreation = LocalDateTime.now();
-        this.StatutLecture = false;
     }
 
 

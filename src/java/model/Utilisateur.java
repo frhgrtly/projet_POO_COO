@@ -10,6 +10,7 @@ public abstract class Utilisateur implements Notifiable {
     protected String email;
     protected String motDePasseHache;
     protected String role;
+
     protected boolean actif = true;
     protected List<String> notifications = new ArrayList<>();
 

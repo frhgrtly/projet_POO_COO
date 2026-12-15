@@ -38,10 +38,6 @@ public class Gestionnaire extends Utilisateur {
         gererParking(parkingId);
     }
 
-    public void traiterSignalement(Long signalementId, boolean accepter) {
-        System.out.println("Le module SignalementService sera connecté par l'équipe.");
-    }
-
     public void consulterReservations(Long parkingId) {
         gererParking(parkingId);
     }
@@ -50,28 +46,23 @@ public class Gestionnaire extends Utilisateur {
 
 
     public void traiterSignalement(Signalement s, boolean accepte, String commentaire) {
-
         if (accepte) {
             s.accepter();
         } else {
             s.rejeter();
         }
         s.enregistrerDecision(commentaire);
-
         if (accepte) {
             Place place = s.getPlace();
-            String ancien = place.getStatutPhysique();
-            String nouveau = "HORS_SERVICE";   // à convenir avec l'équipe
+            String ancienEtat = place.getStatutPhysique();
 
-            place.changerEtat(nouveau);
+            place.changerEtat(Place.INACCESSIBLE);
 
-            HistoriqueStatut h = new HistoriqueStatut(null, ancien, nouveau,
+            HistoriqueStatut h = new HistoriqueStatut(null, ancienEtat, Place.INACCESSIBLE,
                     "Signalement #" + s.getId());
             h.enregistrerChangement();
-            place.ajouterHistorique(h);
         }
 
-        // 3. On prévient le conducteur qui avait fait le signalement
         String message = accepte
                 ? "Votre signalement #" + s.getId() + " a été accepté"
                 : "Votre signalement #" + s.getId() + " a été rejeté : " + commentaire;
