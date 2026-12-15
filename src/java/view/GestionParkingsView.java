@@ -74,6 +74,13 @@ public class GestionParkingsView {
         return root;
     }
 
+    /** Même écran, sans sa barre du haut : pour l'afficher dans les onglets de DashboardGestionnaireView. */
+    public Parent getContenu() {
+        BorderPane root = (BorderPane) getView();
+        root.setTop(null);
+        return root;
+    }
+
     // ------------------------------------------------------------------ Navigation
 
     private HBox creerBarreNavigation() {

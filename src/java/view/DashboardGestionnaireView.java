@@ -94,7 +94,10 @@ public class DashboardGestionnaireView {
                 ).getView()
         );
 
-        tabPane.getTabs().add(tabReservations);
+        // Onglet : Parkings, places et tarifs (GestionParkingsView)
+        Tab tabParkings = new Tab("Mes parkings", new GestionParkingsView(gestionnaire).getContenu());
+
+        tabPane.getTabs().addAll(tabParkings, tabReservations);
 
         root.setCenter(tabPane);
 

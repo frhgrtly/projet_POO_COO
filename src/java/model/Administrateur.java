@@ -15,10 +15,11 @@ public class Administrateur extends Utilisateur {
     }
 
     public void validerParking(Long parkingId, boolean valide) {
-        System.out.println("Parking #" + parkingId + (valide ? " VALIDÉ" : " REFUSÉ"));
+        service.AuthService.getInstance().validerParking(parkingId, valide);
     }
 
     public void gererComptes(Utilisateur cible, boolean activer) {
+        service.AuthService.getInstance().definirActif(cible.getId(), activer);
         cible.setActif(activer);
     }
 
